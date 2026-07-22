@@ -5,4 +5,8 @@ dist/
 .DS_Store
 coverage/
 .nyc_output/
-
+uploads/
+.baileys/
+backups/
+ops/backup/.env
+.gitignore copy

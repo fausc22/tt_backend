@@ -1,4 +1,4 @@
-import mysql, { Pool, PoolConnection, RowDataPacket, ResultSetHeader } from 'mysql2/promise';
+import mysql, { Pool, PoolConnection, RowDataPacket, ResultSetHeader, ExecuteValues } from 'mysql2/promise';
 import dotenv from 'dotenv';
 import { requireTenantContext } from '../context/tenantContext';
 import { sanitizeDbName } from '../utils/dbName';
@@ -45,7 +45,7 @@ export async function executeTenantQuery<T extends RowDataPacket[]>(
 ): Promise<T> {
   const connection = await getTenantConnection();
   try {
-    const [rows] = await connection.execute<T>(sql, params);
+    const [rows] = await connection.execute<T>(sql, params as ExecuteValues);
     return rows;
   } finally {
     connection.release();
@@ -58,7 +58,7 @@ export async function executeTenantMutation(
 ): Promise<ResultSetHeader> {
   const connection = await getTenantConnection();
   try {
-    const [result] = await connection.execute(sql, params);
+    const [result] = await connection.execute(sql, params as ExecuteValues);
     return result as ResultSetHeader;
   } finally {
     connection.release();

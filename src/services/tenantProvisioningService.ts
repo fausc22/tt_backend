@@ -37,7 +37,8 @@ function getRootConnectionConfig() {
 }
 
 function getSchemaPath(): string {
-  return path.join(__dirname, '../../../data/schema_tenant.sql');
+  // dist/services or src/services → ../../data/schema_tenant.sql
+  return path.join(__dirname, '../../data/schema_tenant.sql');
 }
 
 async function applySchemaToTenantDb(connection: Connection, tenantDbName: string): Promise<void> {

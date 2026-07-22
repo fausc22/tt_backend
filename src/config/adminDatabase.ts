@@ -1,4 +1,4 @@
-import mysql, { Pool, PoolConnection, RowDataPacket } from 'mysql2/promise';
+import mysql, { Pool, PoolConnection, RowDataPacket, ExecuteValues } from 'mysql2/promise';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -27,7 +27,7 @@ export async function executeAdminQuery<T extends RowDataPacket[]>(
   sql: string,
   params: unknown[] = []
 ): Promise<T> {
-  const [rows] = await getAdminPool().execute<T>(sql, params);
+  const [rows] = await getAdminPool().execute<T>(sql, params as ExecuteValues);
   return rows;
 }
 
@@ -35,7 +35,7 @@ export async function executeAdminMutation(
   sql: string,
   params: unknown[] = []
 ): Promise<import('mysql2/promise').ResultSetHeader> {
-  const [result] = await getAdminPool().execute(sql, params);
+  const [result] = await getAdminPool().execute(sql, params as ExecuteValues);
   return result as import('mysql2/promise').ResultSetHeader;
 }
 

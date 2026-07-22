@@ -7,7 +7,7 @@ dotenv.config({ path: path.join(__dirname, '../.env') });
 
 async function main() {
   const sql = fs.readFileSync(
-    path.join(__dirname, '../../data/migrations/006_notification_jobs.sql'),
+    path.join(__dirname, '../data/migrations/006_notification_jobs.sql'),
     'utf8'
   );
 

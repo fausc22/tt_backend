@@ -33,7 +33,8 @@ export interface MigrateOptions {
 }
 
 function migrationsRoot(): string {
-  return path.join(__dirname, '../../../data/migrations');
+  // dist/services or src/services → ../../data/migrations
+  return path.join(__dirname, '../../data/migrations');
 }
 
 function getDbConfig() {

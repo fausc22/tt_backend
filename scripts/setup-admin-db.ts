@@ -12,7 +12,7 @@ async function main() {
   const password = process.env.DB_PASSWORD || '';
   const adminDb = process.env.DB_ADMIN_NAME || 'tuturno_admin';
 
-  const schemaPath = path.join(__dirname, '../../data/schema_admin.sql');
+  const schemaPath = path.join(__dirname, '../data/schema_admin.sql');
   const sql = fs.readFileSync(schemaPath, 'utf8');
 
   const connection = await mysql.createConnection({

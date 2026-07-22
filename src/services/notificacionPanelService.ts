@@ -9,8 +9,13 @@ import * as turnoRepo from '../repositories/tenant/turnoRepository';
 import { AppError, NotFoundError } from '../utils/errors';
 import type { TenantConfigJson } from '../types/tenant';
 
-const BAILEYS_DIR = path.join(__dirname, '../../.baileys');
-const RECONNECT_FLAG = path.join(BAILEYS_DIR, '.reconnect');
+function baileysDir(): string {
+  return process.env.BAILEYS_AUTH_PATH || path.join(__dirname, '../../.baileys');
+}
+
+function reconnectFlag(): string {
+  return path.join(baileysDir(), '.reconnect');
+}
 
 export async function listPlantillas() {
   const rows = await plantillaRepo.listAll();
@@ -31,10 +36,11 @@ export async function getWhatsappStatus() {
 }
 
 export async function requestWhatsappReconnect() {
-  if (!fs.existsSync(BAILEYS_DIR)) {
-    fs.mkdirSync(BAILEYS_DIR, { recursive: true });
+  const dir = baileysDir();
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
   }
-  fs.writeFileSync(RECONNECT_FLAG, String(Date.now()));
+  fs.writeFileSync(reconnectFlag(), String(Date.now()));
   return { ok: true, message: 'Señal de reconexión enviada al worker' };
 }
 

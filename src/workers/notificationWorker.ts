@@ -23,7 +23,8 @@ dotenv.config({ path: path.join(__dirname, '../../.env') });
 const POLL_MS = 2000;
 const MAX_RETRIES = 3;
 const RATE_LIMIT_PER_MIN = 10;
-const BAILEYS_DIR = path.join(__dirname, '../../.baileys');
+const BAILEYS_DIR =
+  process.env.BAILEYS_AUTH_PATH || path.join(__dirname, '../../.baileys');
 const RECONNECT_FLAG = path.join(BAILEYS_DIR, '.reconnect');
 
 const tenantBuckets = new Map<string, { tokens: number; resetAt: number }>();

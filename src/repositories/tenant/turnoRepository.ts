@@ -1,4 +1,4 @@
-import { RowDataPacket, PoolConnection, ResultSetHeader } from 'mysql2/promise';
+import { RowDataPacket, PoolConnection, ResultSetHeader, ExecuteValues } from 'mysql2/promise';
 import { executeTenantQuery, executeTenantMutation } from '../../config/tenantDatabase';
 
 export interface TurnoRow {
@@ -59,7 +59,7 @@ export async function findOverlappingForUpdate(
              FROM turnos
              WHERE estado IN ('PENDIENTE', 'CONFIRMADO')
              AND fecha_inicio < ? AND fecha_fin > ?`;
-  const params: unknown[] = [fechaFin, fechaInicio];
+  const params: ExecuteValues[] = [fechaFin, fechaInicio];
 
   if (profesionalId != null) {
     sql += ` AND (profesional_id IS NULL OR profesional_id = ?)`;
