@@ -155,6 +155,17 @@ export async function buildMigrationPlan(options: MigrateOptions = {}): Promise<
 
     if (scopeFilter === 'all' || scopeFilter === 'tenant') {
       const files = loadMigrationFiles('tenant');
+      const [tableCheck] = await conn.query<RowDataPacket[]>(
+        `SELECT 1 AS ok FROM information_schema.tables
+         WHERE table_schema = ? AND table_name = 'tenants' LIMIT 1`,
+        [adminDb]
+      );
+      if (!tableCheck.length) {
+        throw new Error(
+          `La base ${adminDb} no tiene el schema inicial (falta tabla tenants). ` +
+            `En un VPS nuevo corré primero: npm run setup:admin && npm run seed:super`
+        );
+      }
       const tenants = await listTenants({ status: 'activo' });
       for (const tenant of tenants) {
         if (!tenant.db_name) continue;

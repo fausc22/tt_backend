@@ -24,7 +24,10 @@ cp .env.example .env
 
 npm ci
 npm run build
-npm run migrate:apply   # primera vez / tras pull con migraciones nuevas
+# Primera vez (schema control-plane vacío):
+npm run setup:admin
+npm run seed:super
+npm run migrate:apply
 
 npm i -g pm2
 pm2 start ecosystem.config.cjs

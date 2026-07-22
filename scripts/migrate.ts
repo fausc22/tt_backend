@@ -3,11 +3,16 @@
  * Runner de migraciones versionadas admin + todos los tenants.
  *
  * Uso:
- *   npm run migrate -w backend -- plan
- *   npm run migrate -w backend -- dry-run
- *   npm run migrate -w backend -- apply
- *   npm run migrate -w backend -- apply --tenant=peluqueria-naz
- *   npm run migrate -w backend -- apply --scope=admin
+ *   npm run migrate -- plan
+ *   npm run migrate -- dry-run
+ *   npm run migrate -- apply
+ *   npm run migrate -- apply --tenant=peluqueria-naz
+ *   npm run migrate -- apply --scope=admin
+ *
+ * Primera instalación (VPS vacío):
+ *   npm run setup:admin
+ *   npm run seed:super
+ *   npm run migrate:apply
  */
 import path from 'path';
 import dotenv from 'dotenv';
