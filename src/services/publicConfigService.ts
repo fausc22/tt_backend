@@ -24,6 +24,9 @@ export async function getPublicConfig() {
     timezone: meta?.timezone ?? 'America/Argentina/Buenos_Aires',
     textoBienvenida: meta?.texto_bienvenida ?? null,
     descripcionPublica: meta?.descripcion_publica ?? meta?.texto_bienvenida ?? null,
+    instagramUrl: meta?.instagram_url ?? null,
+    googlePlaceId: meta?.google_place_id ?? null,
+    googleReviewsEmbedUrl: meta?.google_reviews_embed_url ?? null,
     estilos: estilos
       ? {
           colorPrimario: estilos.color_primario,

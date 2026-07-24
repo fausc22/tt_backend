@@ -12,6 +12,9 @@ function mapMeta(row: metaRepo.TenantMetaRow) {
     timezone: row.timezone,
     textoBienvenida: row.texto_bienvenida,
     descripcionPublica: row.descripcion_publica,
+    instagramUrl: row.instagram_url,
+    googlePlaceId: row.google_place_id,
+    googleReviewsEmbedUrl: row.google_reviews_embed_url,
   };
 }
 
@@ -40,6 +43,9 @@ export async function updateTenantMetaPanel(input: {
   timezone?: string;
   textoBienvenida?: string | null;
   descripcionPublica?: string | null;
+  instagramUrl?: string | null;
+  googlePlaceId?: string | null;
+  googleReviewsEmbedUrl?: string | null;
 }) {
   await metaRepo.updateTenantMeta({
     nombre: input.nombre,
@@ -49,6 +55,10 @@ export async function updateTenantMetaPanel(input: {
     timezone: input.timezone,
     textoBienvenida: input.textoBienvenida,
     descripcionPublica: input.descripcionPublica,
+    instagramUrl: input.instagramUrl === '' ? null : input.instagramUrl,
+    googlePlaceId: input.googlePlaceId === '' ? null : input.googlePlaceId,
+    googleReviewsEmbedUrl:
+      input.googleReviewsEmbedUrl === '' ? null : input.googleReviewsEmbedUrl,
   });
   return getTenantMetaPanel();
 }

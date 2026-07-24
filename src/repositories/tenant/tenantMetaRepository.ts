@@ -12,6 +12,9 @@ export interface TenantMetaRow {
   timezone: string;
   texto_bienvenida: string | null;
   descripcion_publica: string | null;
+  instagram_url: string | null;
+  google_place_id: string | null;
+  google_reviews_embed_url: string | null;
 }
 
 export interface TenantEstilosRow {
@@ -27,7 +30,8 @@ export interface TenantEstilosRow {
 export async function getTenantMeta(): Promise<TenantMetaRow | null> {
   const rows = await executeTenantQuery<(TenantMetaRow & RowDataPacket)[]>(
     `SELECT id, nombre, email, telefono, direccion, direccion_lat, direccion_lng, timezone,
-            texto_bienvenida, descripcion_publica
+            texto_bienvenida, descripcion_publica,
+            instagram_url, google_place_id, google_reviews_embed_url
      FROM tenant_meta WHERE id = 1`
   );
   return rows[0] ?? null;
@@ -51,6 +55,9 @@ export async function updateTenantMeta(data: {
   timezone?: string;
   textoBienvenida?: string | null;
   descripcionPublica?: string | null;
+  instagramUrl?: string | null;
+  googlePlaceId?: string | null;
+  googleReviewsEmbedUrl?: string | null;
 }): Promise<void> {
   const fields: string[] = [];
   const params: unknown[] = [];
@@ -90,6 +97,18 @@ export async function updateTenantMeta(data: {
   if (data.descripcionPublica !== undefined) {
     fields.push('descripcion_publica = ?');
     params.push(data.descripcionPublica);
+  }
+  if (data.instagramUrl !== undefined) {
+    fields.push('instagram_url = ?');
+    params.push(data.instagramUrl);
+  }
+  if (data.googlePlaceId !== undefined) {
+    fields.push('google_place_id = ?');
+    params.push(data.googlePlaceId);
+  }
+  if (data.googleReviewsEmbedUrl !== undefined) {
+    fields.push('google_reviews_embed_url = ?');
+    params.push(data.googleReviewsEmbedUrl);
   }
 
   if (!fields.length) return;

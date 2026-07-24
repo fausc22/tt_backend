@@ -1,7 +1,7 @@
 import type { RowDataPacket } from 'mysql2/promise';
 import { executeTenantMutation, executeTenantQuery } from '../../config/tenantDatabase';
 
-export type LandingSectionType = 'HERO'|'SERVICIOS'|'PRODUCTOS'|'PROFESIONALES'|'NOSOTROS'|'GALERIA'|'RESENAS'|'UBICACIONES'|'CTA_RESERVA';
+export type LandingSectionType = 'HERO'|'SERVICIOS'|'PRODUCTOS'|'PROFESIONALES'|'NOSOTROS'|'GALERIA'|'INSTAGRAM'|'RESENAS'|'UBICACIONES'|'CTA_RESERVA';
 export interface LandingSectionRow { id:number; clave:string; tipo:LandingSectionType; titulo:string|null; variante:string; contenido_json:unknown; activa:number; orden:number; }
 
 export async function list(publicOnly = false): Promise<LandingSectionRow[]> {
