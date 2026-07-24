@@ -1,0 +1,5 @@
+import type{Request,Response,NextFunction}from'express';import{z}from'zod';import*as s from'../../services/ventaService';
+const turnoParamsSchema=z.object({id:z.coerce.number().int().positive()});
+const checkoutSchema=z.object({descuento:z.number().min(0).optional(),propina:z.number().min(0).optional(),notas:z.string().max(500).optional(),pagos:z.array(z.object({medio:z.enum(['EFECTIVO','MERCADO_PAGO','TRANSFERENCIA','DEBITO','CREDITO','CREDITO_MEMBRESIA','OTRO']),monto:z.number().positive(),referencia:z.string().max(255).optional()})).min(1).max(5)});
+export async function checkout(q:Request,r:Response,n:NextFunction){try{const{id}=turnoParamsSchema.parse(q.params);r.json({success:true,data:await s.checkoutTurno(id,checkoutSchema.parse(q.body))})}catch(e){n(e)}}
+export async function list(q:Request,r:Response,n:NextFunction){try{r.json({success:true,data:await s.listSales({from:typeof q.query.from==='string'?q.query.from:undefined,to:typeof q.query.to==='string'?q.query.to:undefined})})}catch(e){n(e)}}

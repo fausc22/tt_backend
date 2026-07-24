@@ -17,7 +17,7 @@ function getTenantPool(): Pool {
       waitForConnections: true,
       connectionLimit: parseInt(process.env.DB_TENANT_POOL_LIMIT || '10', 10),
       queueLimit: 0,
-      enableKeepAlive: true,
+      enableKeepAlive: process.env.NODE_ENV !== 'test',
       charset: 'utf8mb4',
     });
   }

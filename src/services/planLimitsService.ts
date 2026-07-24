@@ -6,22 +6,22 @@ import { AppError } from '../utils/errors';
 import type { TenantPlan } from '../types/tenant';
 
 const PLAN_PROFESIONALES: Record<TenantPlan, number | null> = {
-  trial: 1,
-  basico: 2,
-  profesional: 10,
+  trial: null,
+  basico: null,
+  profesional: null,
   enterprise: null,
 };
 
 const PLAN_USUARIOS: Record<TenantPlan, number | null> = {
-  trial: 1,
-  basico: 3,
-  profesional: 10,
+  trial: null,
+  basico: null,
+  profesional: null,
   enterprise: null,
 };
 
 const PLAN_TURNOS_MES: Record<TenantPlan, number | null> = {
-  trial: 100,
-  basico: 500,
+  trial: null,
+  basico: null,
   profesional: null,
   enterprise: null,
 };

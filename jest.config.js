@@ -8,4 +8,5 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   testTimeout: 30000,
   clearMocks: true,
+  forceExit: true,
 };

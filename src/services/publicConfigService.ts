@@ -23,10 +23,12 @@ export async function getPublicConfig() {
     direccionLng: meta?.direccion_lng != null ? Number(meta.direccion_lng) : null,
     timezone: meta?.timezone ?? 'America/Argentina/Buenos_Aires',
     textoBienvenida: meta?.texto_bienvenida ?? null,
+    descripcionPublica: meta?.descripcion_publica ?? meta?.texto_bienvenida ?? null,
     estilos: estilos
       ? {
           colorPrimario: estilos.color_primario,
           colorAcento: estilos.color_acento,
+          colorSecundario: estilos.color_secundario ?? estilos.color_acento,
           logoPath: estilos.logo_path,
           faviconPath: estilos.favicon_path,
           heroPath: estilos.hero_path,

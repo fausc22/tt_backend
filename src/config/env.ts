@@ -50,6 +50,11 @@ const envSchema = z.object({
   SUPER_JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
 
   RESERVATION_TOKEN_SECRET: z.string().optional(),
+  CLIENT_JWT_SECRET: z.string().optional(),
+  CLIENT_JWT_REFRESH_SECRET: z.string().optional(),
+  CLIENT_JWT_EXPIRES_IN: z.string().default('30m'),
+  CLIENT_JWT_REFRESH_EXPIRES_IN: z.string().default('30d'),
+  GOOGLE_CLIENT_ID: z.string().optional(),
 
   BASE_DOMAIN: z.string().optional(),
   CORS_ORIGINS: z.string().optional(),
@@ -78,6 +83,9 @@ const envSchema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   SMTP_FROM: z.string().optional(),
+  EMAIL_PROVIDER: z.enum(['smtp', 'resend', 'log']).default('log'),
+  RESEND_API_KEY: z.string().optional(),
+  RESEND_FROM: z.string().optional(),
 
   OPENCAGE_API_KEY: z.string().optional(),
   UPLOADS_PATH: z.string().optional(),
@@ -95,6 +103,8 @@ export type AppEnv = z.infer<typeof envSchema> & {
   superJwtSecret: string;
   superJwtRefreshSecret: string;
   reservationTokenSecret: string;
+  clientJwtSecret: string;
+  clientJwtRefreshSecret: string;
   legacyApiEnabled: boolean;
   runCronsInApi: boolean;
   requireReservationSig: boolean;
@@ -122,6 +132,10 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
     data.SUPER_JWT_REFRESH_SECRET || (isProduction ? '' : 'dev-super-refresh-change-me-min-32');
   const reservationTokenSecret =
     data.RESERVATION_TOKEN_SECRET || (isProduction ? '' : 'dev-reservation-token-secret!!');
+  const clientJwtSecret =
+    data.CLIENT_JWT_SECRET || (isProduction ? '' : 'dev-client-jwt-secret-min-32!!');
+  const clientJwtRefreshSecret =
+    data.CLIENT_JWT_REFRESH_SECRET || (isProduction ? '' : 'dev-client-refresh-secret-min-32');
 
   if (isProduction) {
     const missing: string[] = [];
@@ -138,8 +152,39 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
     if (!data.RESERVATION_TOKEN_SECRET || isWeakSecret(data.RESERVATION_TOKEN_SECRET)) {
       missing.push('RESERVATION_TOKEN_SECRET');
     }
+    if (!data.CLIENT_JWT_SECRET || isWeakSecret(data.CLIENT_JWT_SECRET)) {
+      missing.push('CLIENT_JWT_SECRET');
+    }
+    if (!data.CLIENT_JWT_REFRESH_SECRET || isWeakSecret(data.CLIENT_JWT_REFRESH_SECRET)) {
+      missing.push('CLIENT_JWT_REFRESH_SECRET');
+    }
     if (!data.DB_PASSWORD) missing.push('DB_PASSWORD');
+    if (data.EMAIL_PROVIDER === 'resend' && (!data.RESEND_API_KEY || !data.RESEND_FROM)) {
+      missing.push('RESEND_API_KEY/RESEND_FROM');
+    }
+    if (data.EMAIL_PROVIDER === 'smtp' && (!data.SMTP_HOST || !data.SMTP_USER || !data.SMTP_PASS)) {
+      missing.push('SMTP_HOST/SMTP_USER/SMTP_PASS');
+    }
+    if (data.MP_CREDENTIALS_KEY) {
+      let validMpKey = false;
+      try { validMpKey = Buffer.from(data.MP_CREDENTIALS_KEY, 'base64').length === 32; } catch { validMpKey = false; }
+      if (!validMpKey) missing.push('MP_CREDENTIALS_KEY must be 32 bytes base64');
+    }
     if (data.DEV_UNLIMITED === true) missing.push('DEV_UNLIMITED must be false');
+    if (
+      data.JWT_SECRET &&
+      data.SUPER_JWT_SECRET &&
+      data.JWT_SECRET === data.SUPER_JWT_SECRET
+    ) {
+      missing.push('JWT_SECRET must differ from SUPER_JWT_SECRET');
+    }
+    if (
+      data.JWT_REFRESH_SECRET &&
+      data.SUPER_JWT_REFRESH_SECRET &&
+      data.JWT_REFRESH_SECRET === data.SUPER_JWT_REFRESH_SECRET
+    ) {
+      missing.push('JWT_REFRESH_SECRET must differ from SUPER_JWT_REFRESH_SECRET');
+    }
     if (missing.length) {
       throw new Error(
         `Production env rejected (weak/missing secrets or unsafe flags): ${missing.join(', ')}`
@@ -171,6 +216,8 @@ export function loadEnv(raw: NodeJS.ProcessEnv = process.env): AppEnv {
     superJwtSecret,
     superJwtRefreshSecret,
     reservationTokenSecret,
+    clientJwtSecret,
+    clientJwtRefreshSecret,
     legacyApiEnabled: legacyFinal,
     runCronsInApi: cronsFinal,
     requireReservationSig: requireSig,

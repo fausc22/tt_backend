@@ -10,7 +10,7 @@ import { isSlotAvailable } from './disponibilidadService';
 import { broadcastTenantEvent } from './sseBroadcast';
 import { onTurnoCancelado, onTurnoConfirmado } from './turnoNotificationHooks';
 import { processWaitlistForCancelledTurno } from '../jobs/processWaitlist';
-import { acumularPuntos } from './membresiaService';
+import { awardCompletedVisit } from './fidelidadService';
 import { assertCanCreateTurno } from './planLimitsService';
 import { getTenantContext } from '../context/tenantContext';
 import { AppError, NotFoundError } from '../utils/errors';
@@ -253,6 +253,9 @@ export async function patchEstado(id: number, estado: string, actor: PanelActor)
         await productoRepo.incrementStock(p.producto_id, p.cantidad, conn);
       }
     }
+    if (estado === 'COMPLETADO') {
+      await awardCompletedVisit(conn, turno.cliente_id, id, Number(turno.precio_total));
+    }
   });
 
   if (estado === 'CANCELADO') {
@@ -263,9 +266,6 @@ export async function patchEstado(id: number, estado: string, actor: PanelActor)
     broadcastUpdated(id, estado);
     if (estado === 'CONFIRMADO') {
       void onTurnoConfirmado(id);
-    }
-    if (estado === 'COMPLETADO') {
-      await acumularPuntos(turno.cliente_id, Number(turno.precio_total));
     }
   }
 

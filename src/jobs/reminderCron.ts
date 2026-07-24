@@ -14,11 +14,11 @@ function featureEnabled(config: { features?: Record<string, unknown> }, key: str
 async function sendRemindersInWindow(
   tenantSlug: string,
   tipo: 'recordatorio_24h' | 'recordatorio_2h',
-  hoursAhead: number,
+  minutesAhead: number,
   windowMinutes: number
 ): Promise<number> {
   const now = new Date();
-  const center = new Date(now.getTime() + hoursAhead * 60 * 60_000);
+  const center = new Date(now.getTime() + minutesAhead * 60_000);
   const from = new Date(center.getTime() - windowMinutes * 60_000);
   const to = new Date(center.getTime() + windowMinutes * 60_000);
 
@@ -52,7 +52,7 @@ export async function sendReminders24h(): Promise<void> {
           pageStatus: tenant.page_status,
           config,
         },
-        () => sendRemindersInWindow(tenant.slug, 'recordatorio_24h', 24, 15)
+        () => sendRemindersInWindow(tenant.slug, 'recordatorio_24h', 24 * 60, 15)
       );
 
       if (count > 0) {
@@ -73,6 +73,10 @@ export async function sendReminders2h(): Promise<void> {
     if (!tenant.db_name) continue;
     const config = tenant.config_json ?? {};
     if (!featureEnabled(config, 'recordatorio_2h')) continue;
+    const configuredMinutes = Number(config.features?.recordatorio_secundario_minutos ?? 120);
+    const minutesAhead = Number.isFinite(configuredMinutes)
+      ? Math.min(7 * 24 * 60, Math.max(60, Math.round(configuredMinutes)))
+      : 120;
 
     try {
       const count = await runWithTenantContext(
@@ -84,11 +88,11 @@ export async function sendReminders2h(): Promise<void> {
           pageStatus: tenant.page_status,
           config,
         },
-        () => sendRemindersInWindow(tenant.slug, 'recordatorio_2h', 2, 15)
+        () => sendRemindersInWindow(tenant.slug, 'recordatorio_2h', minutesAhead, 15)
       );
 
       if (count > 0) {
-        logger.info(`reminderCron 2h: ${tenant.slug} — ${count} jobs encolados`);
+        logger.info(`reminderCron secundario (${minutesAhead} min): ${tenant.slug} — ${count} jobs encolados`);
       }
     } catch (err) {
       logger.error(`reminderCron 2h error en ${tenant.slug}`, {

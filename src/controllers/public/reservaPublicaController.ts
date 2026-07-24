@@ -32,6 +32,7 @@ export async function crearReserva(req: Request, res: Response, next: NextFuncti
         ...body.cliente,
         email: body.cliente.email || undefined,
       },
+      authenticatedClienteId: req.clientUser?.clienteId,
     });
     res.status(200).json({ success: true, data: result });
   } catch (err) {

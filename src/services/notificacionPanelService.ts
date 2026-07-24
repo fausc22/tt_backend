@@ -49,13 +49,19 @@ export async function getNotificationFeatures() {
   const features = (ctx?.config?.features ?? {}) as Record<string, unknown>;
   return {
     recordatorio24h: features.recordatorio_24h !== false,
-    recordatorio2h: Boolean(features.recordatorio_2h),
+    recordatorioSecundarioActivo: Boolean(features.recordatorio_2h),
+    recordatorioSecundarioMinutos: features.recordatorio_2h
+      ? Number(features.recordatorio_secundario_minutos ?? 120)
+      : undefined,
   };
 }
 
 export async function updateNotificationFeatures(input: {
   recordatorio24h?: boolean;
+  recordatorioSecundarioActivo?: boolean;
+  /** Alias legado de entrada; no se devuelve en el contrato público. */
   recordatorio2h?: boolean;
+  recordatorioSecundarioMinutos?: number | null;
 }) {
   const ctx = getTenantContext();
   if (!ctx) throw new AppError(500, 'NO_CONTEXT', 'Sin contexto de tenant');
@@ -67,14 +73,21 @@ export async function updateNotificationFeatures(input: {
   const features = { ...(config.features ?? {}) } as Record<string, unknown>;
 
   if (input.recordatorio24h !== undefined) features.recordatorio_24h = input.recordatorio24h;
-  if (input.recordatorio2h !== undefined) features.recordatorio_2h = input.recordatorio2h;
+  const secondaryActive = input.recordatorioSecundarioActivo ?? input.recordatorio2h;
+  if (secondaryActive !== undefined) features.recordatorio_2h = secondaryActive;
+  if (input.recordatorioSecundarioMinutos != null) {
+    features.recordatorio_secundario_minutos = input.recordatorioSecundarioMinutos;
+  }
 
   config.features = features;
   await updateTenant(tenant.id, { config_json: config as Record<string, unknown> });
 
   return {
     recordatorio24h: features.recordatorio_24h !== false,
-    recordatorio2h: Boolean(features.recordatorio_2h),
+    recordatorioSecundarioActivo: Boolean(features.recordatorio_2h),
+    recordatorioSecundarioMinutos: features.recordatorio_2h
+      ? Number(features.recordatorio_secundario_minutos ?? 120)
+      : undefined,
   };
 }
 

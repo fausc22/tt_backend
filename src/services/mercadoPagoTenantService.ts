@@ -11,6 +11,7 @@ import { onTurnoConfirmado } from './turnoNotificationHooks';
 import { buildMpExternalReference, parseMpExternalReference } from '../utils/mpExternalReference';
 import { calcMontoPago, isPagoOnlineConfigured } from '../utils/calcMontoPago';
 import { verifyMpWebhookSignature } from '../utils/mpWebhookSignature';
+import { signReservationToken } from './reservationTokenService';
 import { AppError, NotFoundError } from '../utils/errors';
 
 const MP_API_URL = 'https://api.mercadopago.com';
@@ -20,6 +21,20 @@ function clientBaseUrl(tenantSlug: string): string {
   const scheme =
     process.env.CLIENT_BASE_SCHEME || (process.env.NODE_ENV === 'production' ? 'https' : 'http');
   return `${scheme}://${tenantSlug}.${host}`;
+}
+
+export function buildReservationBackUrls(
+  base: string,
+  tokenGestion: string,
+  turnoId: number
+): { success: string; failure: string; pending: string } {
+  const token = encodeURIComponent(tokenGestion);
+  const sig = encodeURIComponent(signReservationToken(tokenGestion));
+  return {
+    success: `${base}/pago/exito?token=${token}&sig=${sig}`,
+    failure: `${base}/pago/error?token=${token}&sig=${sig}&turnoId=${turnoId}`,
+    pending: `${base}/pago/pendiente?token=${token}&sig=${sig}`,
+  };
 }
 
 async function mpRequest<T>(
@@ -76,7 +91,6 @@ export async function createPreference(input: { turnoId: number; tokenGestion: s
   );
 
   const base = clientBaseUrl(ctx.tenantSlug);
-  const token = encodeURIComponent(input.tokenGestion);
   const apiUrl = process.env.API_PUBLIC_URL || process.env.API_URL || 'http://api.localhost:4013';
 
   const preference = {
@@ -90,11 +104,7 @@ export async function createPreference(input: { turnoId: number; tokenGestion: s
     ],
     external_reference: buildMpExternalReference(ctx.tenantSlug, input.turnoId),
     notification_url: `${apiUrl}/api/webhooks/mercadopago?tenant=${encodeURIComponent(ctx.tenantSlug)}`,
-    back_urls: {
-      success: `${base}/pago/exito?token=${token}`,
-      failure: `${base}/pago/error?token=${token}&turnoId=${input.turnoId}`,
-      pending: `${base}/pago/pendiente?token=${token}`,
-    },
+    back_urls: buildReservationBackUrls(base, input.tokenGestion, input.turnoId),
     auto_return: 'approved',
   };
 

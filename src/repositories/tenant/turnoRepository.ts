@@ -112,33 +112,35 @@ export async function createTurno(
 
 export async function addServicios(
   turnoId: number,
-  lines: { servicioId: number; precio: number }[],
+  lines: { servicioId: number; nombre: string; duracion: number; precio: number }[],
   conn: PoolConnection
 ): Promise<void> {
   for (const line of lines) {
     await conn.execute(
-      `INSERT INTO turno_servicios (turno_id, servicio_id, precio_unitario) VALUES (?, ?, ?)`,
-      [turnoId, line.servicioId, line.precio]
+      `INSERT INTO turno_servicios (turno_id, servicio_id, nombre_snapshot, duracion_snapshot, precio_unitario)
+       VALUES (?, ?, ?, ?, ?)`,
+      [turnoId, line.servicioId, line.nombre, line.duracion, line.precio]
     );
   }
 }
 
 export async function addProductos(
   turnoId: number,
-  lines: { productoId: number; cantidad: number; precio: number }[],
+  lines: { productoId: number; nombre: string; cantidad: number; precio: number }[],
   conn: PoolConnection
 ): Promise<void> {
   for (const line of lines) {
     await conn.execute(
-      `INSERT INTO turno_productos (turno_id, producto_id, cantidad, precio_unitario) VALUES (?, ?, ?, ?)`,
-      [turnoId, line.productoId, line.cantidad, line.precio]
+      `INSERT INTO turno_productos (turno_id, producto_id, nombre_snapshot, cantidad, precio_unitario)
+       VALUES (?, ?, ?, ?, ?)`,
+      [turnoId, line.productoId, line.nombre, line.cantidad, line.precio]
     );
   }
 }
 
 export async function getServicios(turnoId: number): Promise<TurnoServicioLine[]> {
   return executeTenantQuery<(TurnoServicioLine & RowDataPacket)[]>(
-    `SELECT ts.servicio_id, s.nombre, ts.precio_unitario
+    `SELECT ts.servicio_id, COALESCE(ts.nombre_snapshot, s.nombre) nombre, ts.precio_unitario
      FROM turno_servicios ts JOIN servicios s ON s.id = ts.servicio_id
      WHERE ts.turno_id = ?`,
     [turnoId]

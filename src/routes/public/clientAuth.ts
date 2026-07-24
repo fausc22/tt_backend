@@ -1,0 +1,20 @@
+import { Router } from 'express';
+import * as controller from '../../controllers/public/clientAuthController';
+import { authenticateClient } from '../../middlewares/clientAuth';
+import { create as createReview } from '../../controllers/public/reviewController';
+import * as membership from '../../controllers/public/membershipController';
+import { rateLimitAuth } from '../../middlewares/rateLimitAuth';
+
+const router = Router();
+router.post('/register', rateLimitAuth as never, controller.register);
+router.post('/login', rateLimitAuth as never, controller.login);
+router.post('/google', rateLimitAuth as never, controller.google);
+router.post('/refresh', rateLimitAuth as never, controller.refresh);
+router.post('/verify-email', controller.verifyEmail);
+router.post('/forgot-password', rateLimitAuth as never, controller.forgotPassword);
+router.post('/reset-password', rateLimitAuth as never, controller.resetPassword);
+router.get('/me', authenticateClient, controller.me);
+router.post('/reviews', authenticateClient, createReview);
+router.get('/memberships', authenticateClient, membership.mine);
+router.post('/memberships', authenticateClient, membership.subscribe);
+export default router;

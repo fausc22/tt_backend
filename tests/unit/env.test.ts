@@ -59,10 +59,31 @@ describe('env validation', () => {
       SUPER_JWT_SECRET: 'c'.repeat(32),
       SUPER_JWT_REFRESH_SECRET: 'd'.repeat(32),
       RESERVATION_TOKEN_SECRET: 'e'.repeat(32),
+      CLIENT_JWT_SECRET: 'f'.repeat(32),
+      CLIENT_JWT_REFRESH_SECRET: 'g'.repeat(32),
       DB_PASSWORD: 'secret',
       DEV_UNLIMITED: 'false',
     } as NodeJS.ProcessEnv);
     expect(env.legacyApiEnabled).toBe(false);
     expect(env.runCronsInApi).toBe(false);
+  });
+
+  it('rechaza production si JWT_SECRET == SUPER_JWT_SECRET', () => {
+    const same = 'z'.repeat(32);
+    expect(() =>
+      loadEnv({
+        ...base,
+        NODE_ENV: 'production',
+        JWT_SECRET: same,
+        JWT_REFRESH_SECRET: 'b'.repeat(32),
+        SUPER_JWT_SECRET: same,
+        SUPER_JWT_REFRESH_SECRET: 'd'.repeat(32),
+        RESERVATION_TOKEN_SECRET: 'e'.repeat(32),
+        CLIENT_JWT_SECRET: 'f'.repeat(32),
+        CLIENT_JWT_REFRESH_SECRET: 'g'.repeat(32),
+        DB_PASSWORD: 'secret',
+        DEV_UNLIMITED: 'false',
+      } as NodeJS.ProcessEnv)
+    ).toThrow(/JWT_SECRET must differ from SUPER_JWT_SECRET/);
   });
 });

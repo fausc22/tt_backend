@@ -6,7 +6,7 @@ import * as productoRepo from '../repositories/tenant/productoRepository';
 import { upsertByTelefono } from './clienteTenantService';
 import { createReserva } from './turnoTenantService';
 import { isSlotAvailable } from './disponibilidadService';
-import { buildGestionUrl } from './reservationTokenService';
+import { buildGestionUrl, signReservationToken } from './reservationTokenService';
 import { broadcastTenantEvent } from './sseBroadcast';
 import { onTurnoCancelado, onTurnoConfirmado } from './turnoNotificationHooks';
 import { processWaitlistForCancelledTurno } from '../jobs/processWaitlist';
@@ -24,6 +24,7 @@ export interface CreateReservaPublicaInput {
   cliente: { nombre: string; telefono: string; email?: string };
   notas?: string;
   idempotencyKey?: string;
+  authenticatedClienteId?: number;
 }
 
 export async function crearReserva(input: CreateReservaPublicaInput) {
@@ -38,7 +39,7 @@ export async function crearReserva(input: CreateReservaPublicaInput) {
   const servicios = await servicioRepo.findByIds(input.servicioIds);
   const politicas = await politicasRepo.getPoliticas();
   const duracion =
-    servicios.reduce((s, sv) => s + sv.duracion_minutos, 0) + (politicas?.buffer_minutos ?? 0);
+    servicios.reduce((s, sv) => s + sv.duracion_minutos + sv.buffer_antes_minutos + sv.buffer_despues_minutos, 0) + (politicas?.buffer_minutos ?? 0);
   const fechaFin = addMinutes(fechaInicio, duracion);
 
   const slotCheck = await isSlotAvailable(
@@ -53,13 +54,8 @@ export async function crearReserva(input: CreateReservaPublicaInput) {
   const profesionalId = input.profesionalId ?? slotCheck.profesionalId;
 
   const result = await withTenantTransaction(async (conn) => {
-    const clienteId = await upsertByTelefono(
-      {
-        nombre: input.cliente.nombre,
-        telefono: input.cliente.telefono,
-        email: input.cliente.email || null,
-      },
-      conn
+    const clienteId = input.authenticatedClienteId ?? await upsertByTelefono(
+      { nombre: input.cliente.nombre, telefono: input.cliente.telefono, email: input.cliente.email || null }, conn
     );
 
     return createReserva(
@@ -83,6 +79,7 @@ export async function crearReserva(input: CreateReservaPublicaInput) {
     estado: result.estado,
     precioTotal: result.precioTotal,
     gestionarUrl: buildGestionUrl(result.tokenGestion),
+    gestionSig: signReservationToken(result.tokenGestion),
   };
 
   const ctx = getTenantContext();
@@ -115,6 +112,7 @@ function formatReservaResponse(turno: Awaited<ReturnType<typeof turnoRepo.findBy
     estado: turno.estado,
     precioTotal: Number(turno.precio_total),
     gestionarUrl: buildGestionUrl(turno.token_gestion!),
+    gestionSig: signReservationToken(turno.token_gestion!),
   };
 }
 
@@ -122,8 +120,9 @@ export async function getReservaByToken(token: string) {
   const turno = await turnoRepo.findByToken(token);
   if (!turno) throw new NotFoundError('Turno');
 
-  const [servicios, politicas] = await Promise.all([
+  const [servicios, productos, politicas] = await Promise.all([
     turnoRepo.getServicios(turno.id),
+    turnoRepo.getProductos(turno.id),
     politicasRepo.getPoliticas(),
   ]);
 
@@ -141,6 +140,7 @@ export async function getReservaByToken(token: string) {
       nombre: s.nombre,
       precioUnitario: Number(s.precio_unitario),
     })),
+    productos: productos.map((p) => ({ productoId:p.producto_id, cantidad:p.cantidad, precioUnitario:Number(p.precio_unitario) })),
     politicas: politicas
       ? {
           cancelacionHorasMinimas: politicas.cancelacion_horas_minimas,
@@ -207,7 +207,7 @@ export async function reprogramarReserva(
   const politicas = await politicasRepo.getPoliticas();
   const servicioRows = await servicioRepo.findByIds(servicioIds);
   const duracionReal =
-    servicioRows.reduce((s, sv) => s + sv.duracion_minutos, 0) + (politicas?.buffer_minutos ?? 0);
+    servicioRows.reduce((s, sv) => s + sv.duracion_minutos + sv.buffer_antes_minutos + sv.buffer_despues_minutos, 0) + (politicas?.buffer_minutos ?? 0);
   const fechaFin = addMinutes(fechaInicio, duracionReal);
 
   const profesionalId = input.profesionalId ?? turno.profesional_id;

@@ -86,7 +86,7 @@ export async function createReserva(
     }
 
     let precioTotal = servicios.reduce((sum, s) => sum + Number(s.precio), 0);
-    const productoLines: { productoId: number; cantidad: number; precio: number }[] = [];
+    const productoLines: { productoId: number; nombre: string; cantidad: number; precio: number }[] = [];
 
     if (input.productos?.length) {
       for (const p of input.productos) {
@@ -97,6 +97,7 @@ export async function createReserva(
         precioTotal += Number(prod.precio) * p.cantidad;
         productoLines.push({
           productoId: p.productoId,
+          nombre: prod.nombre,
           cantidad: p.cantidad,
           precio: Number(prod.precio),
         });
@@ -123,7 +124,7 @@ export async function createReserva(
 
     await turnoRepo.addServicios(
       turnoId,
-      servicios.map((s) => ({ servicioId: s.id, precio: Number(s.precio) })),
+      servicios.map((s) => ({ servicioId: s.id, nombre: s.nombre, duracion: s.duracion_minutos, precio: Number(s.precio) })),
       conn
     );
 
@@ -131,7 +132,7 @@ export async function createReserva(
       await productoRepo.decrementStock(line.productoId, line.cantidad, conn);
       await turnoRepo.addProductos(
         turnoId,
-        [{ productoId: line.productoId, cantidad: line.cantidad, precio: line.precio }],
+        [{ productoId: line.productoId, nombre: line.nombre, cantidad: line.cantidad, precio: line.precio }],
         conn
       );
     }

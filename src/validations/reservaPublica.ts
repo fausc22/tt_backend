@@ -16,7 +16,8 @@ export const disponibilidadQuerySchema = z.object({
 });
 
 export const createReservaPublicaSchema = z.object({
-  servicioIds: z.array(z.number().int().positive()).min(1),
+  servicioIds: z.array(z.number().int().positive()).min(1).max(10)
+    .refine((ids) => new Set(ids).size === ids.length, 'No repitas servicios'),
   productos: z
     .array(
       z.object({
@@ -24,6 +25,8 @@ export const createReservaPublicaSchema = z.object({
         cantidad: z.number().int().min(1).max(10),
       })
     )
+    .max(20)
+    .refine((items) => new Set(items.map((item) => item.productoId)).size === items.length, 'No repitas productos')
     .optional(),
   profesionalId: z.number().int().positive().nullable().optional(),
   fechaInicio: z.string().datetime(),

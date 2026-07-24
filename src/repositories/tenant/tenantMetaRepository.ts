@@ -11,6 +11,7 @@ export interface TenantMetaRow {
   direccion_lng: number | null;
   timezone: string;
   texto_bienvenida: string | null;
+  descripcion_publica: string | null;
 }
 
 export interface TenantEstilosRow {
@@ -19,12 +20,14 @@ export interface TenantEstilosRow {
   favicon_path: string | null;
   hero_path: string | null;
   color_primario: string | null;
+  color_secundario: string | null;
   color_acento: string | null;
 }
 
 export async function getTenantMeta(): Promise<TenantMetaRow | null> {
   const rows = await executeTenantQuery<(TenantMetaRow & RowDataPacket)[]>(
-    `SELECT id, nombre, email, telefono, direccion, direccion_lat, direccion_lng, timezone, texto_bienvenida
+    `SELECT id, nombre, email, telefono, direccion, direccion_lat, direccion_lng, timezone,
+            texto_bienvenida, descripcion_publica
      FROM tenant_meta WHERE id = 1`
   );
   return rows[0] ?? null;
@@ -32,7 +35,8 @@ export async function getTenantMeta(): Promise<TenantMetaRow | null> {
 
 export async function getTenantEstilos(): Promise<TenantEstilosRow | null> {
   const rows = await executeTenantQuery<(TenantEstilosRow & RowDataPacket)[]>(
-    `SELECT id, logo_path, favicon_path, hero_path, color_primario, color_acento FROM tenant_estilos WHERE id = 1`
+    `SELECT id, logo_path, favicon_path, hero_path, color_primario, color_secundario, color_acento
+     FROM tenant_estilos WHERE id = 1`
   );
   return rows[0] ?? null;
 }
@@ -46,6 +50,7 @@ export async function updateTenantMeta(data: {
   direccionLng?: number | null;
   timezone?: string;
   textoBienvenida?: string | null;
+  descripcionPublica?: string | null;
 }): Promise<void> {
   const fields: string[] = [];
   const params: unknown[] = [];
@@ -82,6 +87,10 @@ export async function updateTenantMeta(data: {
     fields.push('texto_bienvenida = ?');
     params.push(data.textoBienvenida);
   }
+  if (data.descripcionPublica !== undefined) {
+    fields.push('descripcion_publica = ?');
+    params.push(data.descripcionPublica);
+  }
 
   if (!fields.length) return;
   params.push(1);
@@ -91,6 +100,7 @@ export async function updateTenantMeta(data: {
 export async function updateTenantEstilos(data: {
   colorPrimario?: string | null;
   colorAcento?: string | null;
+  colorSecundario?: string | null;
   logoPath?: string | null;
   faviconPath?: string | null;
   heroPath?: string | null;
@@ -105,6 +115,10 @@ export async function updateTenantEstilos(data: {
   if (data.colorAcento !== undefined) {
     fields.push('color_acento = ?');
     params.push(data.colorAcento);
+  }
+  if (data.colorSecundario !== undefined) {
+    fields.push('color_secundario = ?');
+    params.push(data.colorSecundario);
   }
   if (data.logoPath !== undefined) {
     fields.push('logo_path = ?');

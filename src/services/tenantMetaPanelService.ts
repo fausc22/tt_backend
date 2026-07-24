@@ -11,6 +11,7 @@ function mapMeta(row: metaRepo.TenantMetaRow) {
     direccionLng: row.direccion_lng != null ? Number(row.direccion_lng) : null,
     timezone: row.timezone,
     textoBienvenida: row.texto_bienvenida,
+    descripcionPublica: row.descripcion_publica,
   };
 }
 
@@ -18,6 +19,7 @@ function mapEstilos(row: metaRepo.TenantEstilosRow) {
   return {
     colorPrimario: row.color_primario,
     colorAcento: row.color_acento,
+    colorSecundario: row.color_secundario,
     logoPath: row.logo_path,
     faviconPath: row.favicon_path,
     heroPath: row.hero_path,
@@ -37,6 +39,7 @@ export async function updateTenantMetaPanel(input: {
   direccion?: string | null;
   timezone?: string;
   textoBienvenida?: string | null;
+  descripcionPublica?: string | null;
 }) {
   await metaRepo.updateTenantMeta({
     nombre: input.nombre,
@@ -45,6 +48,7 @@ export async function updateTenantMetaPanel(input: {
     direccion: input.direccion,
     timezone: input.timezone,
     textoBienvenida: input.textoBienvenida,
+    descripcionPublica: input.descripcionPublica,
   });
   return getTenantMetaPanel();
 }
@@ -58,10 +62,12 @@ export async function getTenantEstilosPanel() {
 export async function updateTenantEstilosPanel(input: {
   colorPrimario?: string | null;
   colorAcento?: string | null;
+  colorSecundario?: string | null;
 }) {
   await metaRepo.updateTenantEstilos({
     colorPrimario: input.colorPrimario,
     colorAcento: input.colorAcento,
+    colorSecundario: input.colorSecundario,
   });
   return getTenantEstilosPanel();
 }

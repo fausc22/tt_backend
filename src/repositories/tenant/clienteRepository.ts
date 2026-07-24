@@ -39,18 +39,13 @@ export async function upsertByTelefono(
   data: { nombre: string; telefono: string; telefonoNormalizado: string; email?: string | null },
   conn: PoolConnection
 ): Promise<number> {
-  const existing = await findByTelefonoNormalizado(data.telefonoNormalizado, conn);
-  if (existing) {
-    if (existing.nombre !== data.nombre) {
-      await conn.execute(`UPDATE clientes SET nombre = ? WHERE id = ?`, [data.nombre, existing.id]);
-    }
-    if (data.email && data.email !== existing.email) {
-      await conn.execute(`UPDATE clientes SET email = ? WHERE id = ?`, [data.email, existing.id]);
-    }
-    return existing.id;
-  }
   const [result] = await conn.execute<ResultSetHeader>(
-    `INSERT INTO clientes (nombre, email, telefono, telefono_normalizado) VALUES (?, ?, ?, ?)`,
+    `INSERT INTO clientes (nombre, email, telefono, telefono_normalizado)
+     VALUES (?, ?, ?, ?)
+     ON DUPLICATE KEY UPDATE
+       id = LAST_INSERT_ID(id),
+       nombre = VALUES(nombre),
+       email = COALESCE(VALUES(email), email)`,
     [data.nombre, data.email ?? null, data.telefono, data.telefonoNormalizado]
   );
   return result.insertId;

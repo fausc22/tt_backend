@@ -16,7 +16,7 @@ function getAdminPool(): Pool {
       waitForConnections: true,
       connectionLimit: 10,
       queueLimit: 0,
-      enableKeepAlive: true,
+      enableKeepAlive: process.env.NODE_ENV !== 'test',
       charset: 'utf8mb4',
     });
   }

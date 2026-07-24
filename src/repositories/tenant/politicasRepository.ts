@@ -1,5 +1,6 @@
 import { RowDataPacket } from 'mysql2/promise';
 import { executeTenantQuery } from '../../config/tenantDatabase';
+import {encryptCredential,decryptCredential} from '../../utils/credentialCipher';
 
 export interface PoliticasReservaRow {
   id: number;
@@ -21,7 +22,7 @@ export async function getPoliticas(): Promise<PoliticasReservaRow | null> {
             mp_access_token
      FROM politicas_reserva WHERE id = 1`
   );
-  return rows[0] ?? null;
+  const row=rows[0];return row?{...row,mp_access_token:decryptCredential(row.mp_access_token)}:null;
 }
 
 export async function updatePoliticas(input: {
@@ -72,7 +73,7 @@ export async function updatePoliticas(input: {
   }
   if (input.mpAccessToken !== undefined) {
     fields.push('mp_access_token = ?');
-    params.push(input.mpAccessToken || null);
+    params.push(encryptCredential(input.mpAccessToken || null));
   }
 
   if (fields.length === 0) {

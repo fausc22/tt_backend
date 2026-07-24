@@ -22,6 +22,11 @@ import onboardingRouter from './onboarding';
 import usuariosRouter from './usuarios';
 import listaEsperaRouter from './listaEspera';
 import categoriasServicioRouter from './categoriasServicio';
+import landingRouter from './landing';
+import reviewsRouter from './reviews';
+import ventasRouter from './ventas';
+import fidelidadRouter from './fidelidad';
+import membresiasRouter from './membresias';
 
 const router = Router();
 
@@ -55,6 +60,11 @@ router.use('/onboarding', onboardingRouter);
 router.use('/usuarios', usuariosRouter);
 router.use('/lista-espera', listaEsperaRouter);
 router.use('/categorias-servicio', categoriasServicioRouter);
+router.use('/landing', landingRouter);
+router.use('/reviews', reviewsRouter);
+router.use('/ventas', ventasRouter);
+router.use('/fidelidad', fidelidadRouter);
+router.use('/membresias', membresiasRouter);
 router.use('/', plantillasRouter);
 router.use('/', tenantMetaRouter);
 

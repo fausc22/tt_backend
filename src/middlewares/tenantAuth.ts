@@ -21,11 +21,11 @@ export function authenticateTenant(req: Request, _res: Response, next: NextFunct
         if (err instanceof Error && err.message === 'WRONG_TOKEN_TYPE') {
           return next(new ForbiddenError('WRONG_TOKEN_TYPE', 'Token super no válido en ruta tenant'));
         }
-        if (err instanceof Error && err.message === 'LEGACY_TOKEN') {
-          return next(new UnauthorizedError('Token legacy no soportado en esta ruta'));
-        }
         if (isSuperAccessToken(token)) {
           return next(new ForbiddenError('WRONG_TOKEN_TYPE', 'Token super no válido en ruta tenant'));
+        }
+        if (err instanceof Error && err.message === 'LEGACY_TOKEN') {
+          return next(new UnauthorizedError('Token legacy no soportado en esta ruta'));
         }
         throw new UnauthorizedError('Token inválido o expirado');
       }

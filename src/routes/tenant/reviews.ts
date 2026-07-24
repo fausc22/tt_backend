@@ -1,0 +1,2 @@
+import{Router}from'express';import{authenticateTenant}from'../../middlewares/tenantAuth';import{requireTenantMatch}from'../../middlewares/requireTenantMatch';import{gerenteOnly}from'../../middlewares/tenantRoles';import*as c from'../../controllers/tenant/reviewController';const r=Router();r.use(authenticateTenant,requireTenantMatch,gerenteOnly);r.get('/',c.list);r.patch('/:id',c.moderate);export default r;
+

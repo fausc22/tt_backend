@@ -2,19 +2,13 @@ import { crearReserva } from '../../src/services/reservaPublicaService';
 import { getReservaByToken } from '../../src/services/reservaPublicaService';
 import { processPaymentForTenant } from '../../src/services/mercadoPagoTenantService';
 import { buildMpExternalReference } from '../../src/utils/mpExternalReference';
-import { getDisponibilidad } from '../../src/services/disponibilidadService';
 import * as politicasRepo from '../../src/repositories/tenant/politicasRepository';
 import * as pagoRepo from '../../src/repositories/tenant/pagoRepository';
 import { withDemoTenant } from '../helpers/tenantContext';
+import { getAvailableSlot } from '../helpers/slots';
 
 const skipDb = process.env.CI_SKIP_DB === 'true';
 const TENANT_SLUG = 'peluqueria-naz';
-
-async function slotsForDate(fecha: string) {
-  const slots = await getDisponibilidad({ fecha, servicioIds: [1] });
-  if (slots.length > 0) return slots;
-  return getDisponibilidad({ fecha: '2026-06-16', servicioIds: [1] });
-}
 
 (skipDb ? describe.skip : describe)('mp webhook', () => {
   beforeEach(async () => {
@@ -34,12 +28,12 @@ async function slotsForDate(fecha: string) {
   });
 
   it('approved confirma turno PENDIENTE e inserta pago', async () => {
+    const { fechaInicio } = await getAvailableSlot([1]);
     await withDemoTenant(async () => {
-      const slots = await slotsForDate('2026-06-22');
       const telefono = `11${Date.now().toString().slice(-8)}`;
       const reserva = await crearReserva({
         servicioIds: [1],
-        fechaInicio: slots[0].fechaInicio,
+        fechaInicio,
         cliente: { nombre: 'MP Test', telefono },
       });
 
@@ -62,12 +56,12 @@ async function slotsForDate(fecha: string) {
   });
 
   it('rejected mantiene turno PENDIENTE', async () => {
+    const { fechaInicio } = await getAvailableSlot([1]);
     await withDemoTenant(async () => {
-      const slots = await slotsForDate('2026-06-23');
       const telefono = `11${Date.now().toString().slice(-8)}`;
       const reserva = await crearReserva({
         servicioIds: [1],
-        fechaInicio: slots[0].fechaInicio,
+        fechaInicio,
         cliente: { nombre: 'MP Reject', telefono },
       });
 
@@ -84,12 +78,12 @@ async function slotsForDate(fecha: string) {
   });
 
   it('idempotencia ignora pago duplicado', async () => {
+    const { fechaInicio } = await getAvailableSlot([1]);
     await withDemoTenant(async () => {
-      const slots = await slotsForDate('2026-06-24');
       const telefono = `11${Date.now().toString().slice(-8)}`;
       const reserva = await crearReserva({
         servicioIds: [1],
-        fechaInicio: slots[0].fechaInicio,
+        fechaInicio,
         cliente: { nombre: 'MP Idem', telefono },
       });
 
@@ -97,7 +91,7 @@ async function slotsForDate(fecha: string) {
       const payment = {
         id: paymentId,
         status: 'approved' as const,
-        transaction_amount: 500,
+        transaction_amount: reserva.precioTotal * 0.5,
         external_reference: buildMpExternalReference(TENANT_SLUG, reserva.turnoId),
       };
 

@@ -5,7 +5,10 @@ export interface ProfesionalRow {
   id: number;
   nombre: string;
   especialidad: string | null;
+  bio: string | null;
   foto_path: string | null;
+  color_agenda: string | null;
+  visible_online: number;
   activo: number;
   orden: number;
   servicio_ids?: number[];
@@ -15,8 +18,8 @@ export async function listActivos(): Promise<ProfesionalRow[]> {
   const pros = await executeTenantQuery<
     (Omit<ProfesionalRow, 'servicio_ids'> & RowDataPacket)[]
   >(
-    `SELECT id, nombre, especialidad, foto_path, activo, orden
-     FROM profesionales WHERE activo = 1 ORDER BY orden, nombre`
+    `SELECT id, nombre, especialidad, bio, foto_path, color_agenda, visible_online, activo, orden
+     FROM profesionales WHERE activo = 1 AND visible_online = 1 ORDER BY orden, nombre`
   );
 
   const result: ProfesionalRow[] = [];
@@ -36,7 +39,7 @@ export async function listActivos(): Promise<ProfesionalRow[]> {
 export async function findById(id: number): Promise<ProfesionalRow | null> {
   const rows = await executeTenantQuery<
     (Omit<ProfesionalRow, 'servicio_ids'> & RowDataPacket)[]
-  >(`SELECT id, nombre, especialidad, foto_path, activo, orden FROM profesionales WHERE id = ? AND activo = 1`, [
+  >(`SELECT id, nombre, especialidad, bio, foto_path, color_agenda, visible_online, activo, orden FROM profesionales WHERE id = ? AND activo = 1`, [
     id,
   ]);
   if (!rows[0]) return null;
@@ -73,20 +76,21 @@ async function attachServicioIds(
 export async function listAll(): Promise<ProfesionalRow[]> {
   const pros = await executeTenantQuery<
     (Omit<ProfesionalRow, 'servicio_ids'> & RowDataPacket)[]
-  >(`SELECT id, nombre, especialidad, foto_path, activo, orden FROM profesionales ORDER BY orden, nombre`);
+  >(`SELECT id, nombre, especialidad, bio, foto_path, color_agenda, visible_online, activo, orden FROM profesionales ORDER BY orden, nombre`);
   return attachServicioIds(pros);
 }
 
 export async function create(data: {
   nombre: string;
   especialidad?: string | null;
+  bio?:string|null;colorAgenda?:string|null;visibleOnline?:boolean;
   fotoPath?: string | null;
   orden?: number;
   servicioIds?: number[];
 }): Promise<number> {
   const result = await executeTenantMutation(
-    `INSERT INTO profesionales (nombre, especialidad, foto_path, orden) VALUES (?, ?, ?, ?)`,
-    [data.nombre, data.especialidad ?? null, data.fotoPath ?? null, data.orden ?? 0]
+    `INSERT INTO profesionales (nombre, especialidad, bio, foto_path, color_agenda, visible_online, orden) VALUES (?, ?, ?, ?, ?, ?, ?)`,
+    [data.nombre,data.especialidad??null,data.bio??null,data.fotoPath??null,data.colorAgenda??null,data.visibleOnline===false?0:1,data.orden??0]
   );
   const id = result.insertId;
   if (data.servicioIds?.length) {
@@ -105,6 +109,7 @@ export async function update(
   data: {
     nombre?: string;
     especialidad?: string | null;
+    bio?:string|null;colorAgenda?:string|null;visibleOnline?:boolean;
     fotoPath?: string | null;
     orden?: number;
     activo?: number;
@@ -122,6 +127,9 @@ export async function update(
     fields.push('especialidad = ?');
     params.push(data.especialidad);
   }
+  if(data.bio!==undefined){fields.push('bio = ?');params.push(data.bio)}
+  if(data.colorAgenda!==undefined){fields.push('color_agenda = ?');params.push(data.colorAgenda)}
+  if(data.visibleOnline!==undefined){fields.push('visible_online = ?');params.push(data.visibleOnline?1:0)}
   if (data.fotoPath !== undefined) {
     fields.push('foto_path = ?');
     params.push(data.fotoPath);

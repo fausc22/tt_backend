@@ -9,11 +9,13 @@ export const updateTenantMetaSchema = z.object({
   direccion: z.string().max(500).nullable().optional(),
   timezone: z.string().max(64).optional(),
   textoBienvenida: z.string().max(5000).nullable().optional(),
+  descripcionPublica: z.string().max(5000).nullable().optional(),
 });
 
 export const updateTenantEstilosSchema = z.object({
   colorPrimario: hexColor.nullable().optional(),
   colorAcento: hexColor.nullable().optional(),
+  colorSecundario: hexColor.nullable().optional(),
 });
 
 export const estadisticasQuerySchema = z.object({

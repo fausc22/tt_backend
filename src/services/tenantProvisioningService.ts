@@ -149,8 +149,13 @@ async function runProvisioning(
     await tenantRepo.updateTenantDbName(tenant.id, safeDbName);
     dbNameCommitted = true;
 
-    const { markTenantMigrationsApplied } = await import('./migrationService');
-    await markTenantMigrationsApplied(slug);
+    // A fresh schema is intentionally followed by the same incremental migrations used by
+    // existing tenants. This prevents schema_tenant.sql and the migration ledger from drifting.
+    const { applyMigrations } = await import('./migrationService');
+    const migrationResult = await applyMigrations({ scope: 'tenant', tenantSlug: slug });
+    if (migrationResult.errors.length) {
+      throw new Error(`No se pudieron aplicar las migraciones del tenant ${slug}`);
+    }
 
     await runRepo.markProvisioningSuccess(runId);
     successMarked = true;

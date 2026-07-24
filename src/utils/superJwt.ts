@@ -27,8 +27,14 @@ export function generateSuperRefreshToken(payload: Omit<SuperJwtPayload, 'type'>
 }
 
 export function verifySuperAccessToken(token: string): SuperJwtPayload {
-  const decoded = jwt.verify(token, secrets().SUPER_JWT_SECRET) as unknown as SuperJwtPayload;
+  const decoded = jwt.verify(token, secrets().SUPER_JWT_SECRET) as unknown as SuperJwtPayload & {
+    tenant_slug?: string;
+  };
   if (decoded.type !== 'access') {
+    throw new Error('WRONG_TOKEN_TYPE');
+  }
+  // Si los secrets coinciden por error de config, un JWT tenant no debe pasar como super.
+  if (decoded.tenant_slug) {
     throw new Error('WRONG_TOKEN_TYPE');
   }
   return decoded;
@@ -37,8 +43,10 @@ export function verifySuperAccessToken(token: string): SuperJwtPayload {
 /** Detecta access token super firmado con el secret correcto (p. ej. en rutas tenant). */
 export function isSuperAccessToken(token: string): boolean {
   try {
-    const decoded = jwt.verify(token, secrets().SUPER_JWT_SECRET) as unknown as SuperJwtPayload;
-    return decoded.type === 'access';
+    const decoded = jwt.verify(token, secrets().SUPER_JWT_SECRET) as unknown as SuperJwtPayload & {
+      tenant_slug?: string;
+    };
+    return decoded.type === 'access' && !decoded.tenant_slug;
   } catch {
     return false;
   }

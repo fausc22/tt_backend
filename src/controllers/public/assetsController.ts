@@ -1,9 +1,38 @@
 import path from 'path';
 import { Request, Response, NextFunction } from 'express';
 import * as metaRepo from '../../repositories/tenant/tenantMetaRepository';
-import { resolveAssetAbsolutePath } from '../../services/mediaUploadService';
+import {
+  resolveAssetAbsolutePath,
+  resolvePublicEntityMedia,
+  type EntityMediaType,
+} from '../../services/mediaUploadService';
 
 const VALID_TYPES = new Set(['logo', 'hero', 'favicon']);
+const VALID_ENTITIES = new Set<EntityMediaType>(['servicio', 'producto', 'profesional']);
+
+export async function getEntityAsset(
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void> {
+  try {
+    const entity = req.params.entity as EntityMediaType;
+    const id = Number(req.params.id);
+    if (!VALID_ENTITIES.has(entity) || !Number.isInteger(id) || id <= 0) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Asset no encontrado' } });
+      return;
+    }
+    const absolutePath = await resolvePublicEntityMedia(entity, id);
+    if (!absolutePath) {
+      res.status(404).json({ error: { code: 'NOT_FOUND', message: 'Asset no encontrado' } });
+      return;
+    }
+    res.type('image/webp');
+    res.sendFile(absolutePath);
+  } catch (err) {
+    next(err);
+  }
+}
 
 export async function getAsset(req: Request, res: Response, next: NextFunction): Promise<void> {
   try {

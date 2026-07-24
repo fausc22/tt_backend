@@ -7,6 +7,9 @@ import reservasRoutes from './reservas';
 import pagosRoutes from './pagos';
 import listaEsperaRoutes from './listaEspera';
 import assetsRoutes from './assets';
+import clientAuthRoutes from './clientAuth';
+import { getLanding } from '../../controllers/public/landingController';
+import { plans as membershipPlans } from '../../controllers/public/membershipController';
 
 const router = Router();
 
@@ -26,5 +29,9 @@ router.use('/reservas', reservasRoutes);
 router.use('/pagos', pagosRoutes);
 router.use('/lista-espera', listaEsperaRoutes);
 router.use('/asset', assetsRoutes);
+router.use('/media', assetsRoutes);
+router.use('/customer', clientAuthRoutes);
+router.get('/landing', getLanding);
+router.get('/membership-plans', membershipPlans);
 
 export default router;

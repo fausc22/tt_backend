@@ -76,7 +76,7 @@ export async function getDisponibilidad(input: DisponibilidadInput): Promise<Slo
   }
 
   const duracionTotal =
-    servicios.reduce((sum, s) => sum + s.duracion_minutos, 0) + politicas.buffer_minutos;
+    servicios.reduce((sum, s) => sum + s.duracion_minutos + s.buffer_antes_minutos + s.buffer_despues_minutos, 0) + politicas.buffer_minutos;
   const diaSemana = getDayOfWeek(input.fecha);
   const meta = await tenantMetaRepo.getTenantMeta();
   const tz = meta?.timezone ?? 'America/Argentina/Buenos_Aires';

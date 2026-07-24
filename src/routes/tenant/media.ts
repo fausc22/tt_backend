@@ -15,6 +15,13 @@ const upload = multer({
 router.use(authenticateTenant, requireTenantMatch);
 
 router.post('/upload', gerente, upload.single('file') as never, mediaController.upload);
+router.post(
+  '/:entity/:id',
+  gerente,
+  upload.single('file') as never,
+  mediaController.uploadEntity
+);
+router.delete('/:entity/:id', gerente, mediaController.removeEntity);
 router.get('/:type', gerente, mediaController.getMedia);
 
 export default router;

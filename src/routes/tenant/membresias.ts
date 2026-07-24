@@ -1,0 +1,2 @@
+import{Router}from'express';import{authenticateTenant}from'../../middlewares/tenantAuth';import{requireTenantMatch}from'../../middlewares/requireTenantMatch';import{gerenteOnly}from'../../middlewares/tenantRoles';import*as c from'../../controllers/tenant/membresiaPlanController';const r=Router();r.use(authenticateTenant,requireTenantMatch,gerenteOnly);r.get('/plans',c.list);r.put('/plans',c.save);export default r;
+

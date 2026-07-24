@@ -1,0 +1,2 @@
+import{Router}from'express';import{authenticateTenant}from'../../middlewares/tenantAuth';import{requireTenantMatch}from'../../middlewares/requireTenantMatch';import{requireTenantRole}from'../../middlewares/requireTenantRole';import*as c from'../../controllers/tenant/ventaController';const r=Router();r.use(authenticateTenant,requireTenantMatch,requireTenantRole('GERENTE','RECEPCIONISTA'));r.get('/',c.list);r.post('/turnos/:id/checkout',c.checkout);export default r;
+

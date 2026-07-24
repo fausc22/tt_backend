@@ -1,15 +1,50 @@
 import path from 'path';
 import { Request, Response, NextFunction } from 'express';
-import { uploadTenantMedia, resolveAssetAbsolutePath, type MediaType } from '../../services/mediaUploadService';
+import {
+  uploadTenantMedia,
+  uploadEntityMedia,
+  removeEntityMedia,
+  resolveAssetAbsolutePath,
+  type EntityMediaType,
+  type MediaType,
+} from '../../services/mediaUploadService';
 import * as metaRepo from '../../repositories/tenant/tenantMetaRepository';
 import { AppError } from '../../utils/errors';
 
 const VALID_TYPES = new Set<MediaType>(['logo', 'favicon', 'hero']);
+const VALID_ENTITIES = new Set<EntityMediaType>(['servicio', 'producto', 'profesional']);
 
 function getPathForType(type: MediaType, estilos: metaRepo.TenantEstilosRow): string | null {
   if (type === 'logo') return estilos.logo_path;
   if (type === 'favicon') return estilos.favicon_path;
   return estilos.hero_path;
+}
+
+export async function uploadEntity(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const entity = req.params.entity as EntityMediaType;
+    const id = Number(req.params.id);
+    if (!VALID_ENTITIES.has(entity) || !Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Entidad o ID inválido');
+    }
+    if (!req.file) throw new AppError(400, 'VALIDATION_ERROR', 'Archivo requerido');
+    res.json({ success: true, data: await uploadEntityMedia(entity, id, req.file) });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function removeEntity(req: Request, res: Response, next: NextFunction): Promise<void> {
+  try {
+    const entity = req.params.entity as EntityMediaType;
+    const id = Number(req.params.id);
+    if (!VALID_ENTITIES.has(entity) || !Number.isInteger(id) || id <= 0) {
+      throw new AppError(400, 'VALIDATION_ERROR', 'Entidad o ID inválido');
+    }
+    res.json({ success: true, data: await removeEntityMedia(entity, id) });
+  } catch (err) {
+    next(err);
+  }
 }
 
 export async function upload(req: Request, res: Response, next: NextFunction): Promise<void> {

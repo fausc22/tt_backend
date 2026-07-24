@@ -121,7 +121,21 @@ async function applySql(conn: Connection, dbName: string, sql: string): Promise<
   await conn.query(`USE \`${dbName}\``);
   const statements = parseSchemaSql(sql);
   for (const statement of statements) {
-    await conn.query(statement);
+    try {
+      await conn.query(statement);
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      // MySQL DDL commits implicitly. If a previous run stopped halfway through,
+      // rerunning must be able to finish the remaining statements.
+      const alreadyAppliedCodes = new Set([
+        'ER_DUP_FIELDNAME',
+        'ER_TABLE_EXISTS_ERROR',
+        'ER_DUP_KEYNAME',
+        'ER_FK_DUP_NAME',
+        'ER_CANT_DROP_FIELD_OR_KEY',
+      ]);
+      if (!code || !alreadyAppliedCodes.has(code)) throw error;
+    }
   }
 }
 

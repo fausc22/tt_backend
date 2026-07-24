@@ -9,11 +9,21 @@ process.env.SKIP_ENV_VALIDATION = 'true';
 
 dotenv.config({ path: path.join(__dirname, '../.env') });
 
-// Ensure secrets exist for JWT helpers when .env is missing
-process.env.JWT_SECRET ||= 'dev-jwt-change-me-min-32-chars!!';
-process.env.JWT_REFRESH_SECRET ||= 'dev-refresh-change-me-min-32!!';
-process.env.SUPER_JWT_SECRET ||= 'dev-super-jwt-change-me-min-32!!!';
-process.env.SUPER_JWT_REFRESH_SECRET ||= 'dev-super-refresh-change-me-min-32';
+// Ensure secrets exist for JWT helpers when .env is missing.
+// Forzar secrets distintos: si .env local reutiliza el mismo valor, los tests de
+// aislamiento tenant/super fallan y enmascaran un riesgo de configuración.
+process.env.JWT_SECRET = process.env.JWT_SECRET || 'dev-jwt-change-me-min-32-chars!!';
+process.env.JWT_REFRESH_SECRET =
+  process.env.JWT_REFRESH_SECRET || 'dev-refresh-change-me-min-32!!';
+process.env.SUPER_JWT_SECRET =
+  process.env.SUPER_JWT_SECRET && process.env.SUPER_JWT_SECRET !== process.env.JWT_SECRET
+    ? process.env.SUPER_JWT_SECRET
+    : 'dev-super-jwt-change-me-min-32!!!';
+process.env.SUPER_JWT_REFRESH_SECRET =
+  process.env.SUPER_JWT_REFRESH_SECRET &&
+  process.env.SUPER_JWT_REFRESH_SECRET !== process.env.JWT_REFRESH_SECRET
+    ? process.env.SUPER_JWT_REFRESH_SECRET
+    : 'dev-super-refresh-change-me-min-32';
 process.env.RESERVATION_TOKEN_SECRET ||= 'dev-reservation-token-secret!!';
 process.env.LEGACY_API_ENABLED ||= 'true';
 process.env.RUN_CRONS_IN_API ||= 'false';
